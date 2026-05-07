@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>NeoLearn | AI Learning Platform for Students</title>
+  <!-- Google Fonts + Fontawesome CDN -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Chart.js CDN for Dashboard UI analytics showcase -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    /* ----- GLOBAL RESET & VARIABLES ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 10% 20%, rgba(10, 20, 35, 1) 0%, rgba(2, 8, 20, 1) 100%);
+      color: #f0f3fa;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3b82f6;
+      border-radius: 10px;
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Glassmorphism & reusable */
+    .glass-card {
+      background: rgba(15, 25, 45, 0.55);
+      backdrop-filter: blur(12px);
+      border-radius: 2rem;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      transition: all 0.3s ease;
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.4);
+    }
+
+    .glass-card:hover {
+      border-color: rgba(59, 130, 246, 0.6);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 32px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* buttons */
+    .btn-primary {
+      background: linear-gradient(105deg, #3b82f6, #8b5cf6);
+      border: none;
+      padding: 0.9rem 2rem;
+      border-radius: 2.5rem;
+      font-weight: 600;
+      color: white;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 18px rgba(59,130,246,0.3);
+    }
+    .btn-primary:hover {
+      transform: scale(1.02);
+      box-shadow: 0 12px 24px rgba(59,130,246,0.5);
+    }
+
+    /* Header */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 0;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-size: 1.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, #60a5fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .logo i {
+      background: none;
+      -webkit-background-clip: unset;
+      background-clip: unset;
+      color: #3b82f6;
+      margin-right: 6px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+    }
+    .nav-links a {
+      color: #ccd6f6;
+      text-decoration: none;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    .nav-links a:hover {
+      color: #60a5fa;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 3rem 0 4rem 0;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 3.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #ffffff, #94a3f8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      line-height: 1.2;
+      margin-bottom: 1.2rem;
+    }
+    .hero p {
+      font-size: 1.2rem;
+      color: #b9c7df;
+      max-width: 650px;
+      margin: 0 auto 2rem auto;
+    }
+
+    /* section titles */
+    .section-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      position: relative;
+      display: inline-block;
+    }
+    .section-title:after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 0;
+      width: 60%;
+      height: 4px;
+      background: linear-gradient(90deg, #3b82f6, #c084fc);
+      border-radius: 4px;
+    }
+
+    /* Features grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.8rem;
+      margin: 3rem 0;
+    }
+    .feature-card {
+      padding: 1.8rem;
+      background: rgba(12, 22, 40, 0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 1.8rem;
+      border: 1px solid rgba(59,130,246,0.2);
+      transition: 0.25s ease;
+      cursor: pointer;
+    }
+    .feature-card:hover {
+      background: rgba(20, 35, 60, 0.8);
+      transform: translateY(-6px);
+      border-color: #3b82f6;
+    }
+    .feature-icon {
+      font-size: 2.5rem;
+      color: #60a5fa;
+      margin-bottom: 1rem;
+    }
+    .feature-card h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.6rem;
+    }
+    .feature-card p {
+      color: #b9c7df;
+      font-size: 0.95rem;
+    }
+
+    /* Video Showcase (explainer, onboarding, promo reel) */
+    .video-showcase {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      justify-content: center;
+      margin: 2.5rem 0 3rem;
+    }
+    .video-card {
+      flex: 1;
+      min-width: 250px;
+      background: rgba(10, 20, 35, 0.7);
+      backdrop-filter: blur(8px);
+      border-radius: 1.8rem;
+      padding: 1.8rem 1rem;
+      text-align: center;
+      transition: 0.2s;
+      border: 1px solid rgba(100, 150, 250, 0.3);
+      cursor: pointer;
+    }
+    .video-card i {
+      font-size: 3.5rem;
+      color: #f97316;
+      background: rgba(0,0,0,0.3);
+      padding: 1rem;
+      border-radius: 60px;
+      margin-bottom: 1rem;
+    }
+    .video-card h4 {
+      font-size: 1.3rem;
+      margin: 0.5rem 0;
+    }
+    .play-badge {
+      background: #3b82f6;
+      width: 44px;
+      height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      margin-top: 12px;
+      transition: 0.2s;
+    }
+    .video-card:hover .play-badge {
+      transform: scale(1.1);
+      background: #f97316;
+    }
+
+    /* Showcase (UX research, Dashboard UI, Motion editing, Product storytelling) */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin: 2.5rem 0 3rem;
+    }
+    .showcase-item {
+      background: rgba(18, 28, 45, 0.75);
+      backdrop-filter: blur(12px);
+      border-radius: 1.8rem;
+      padding: 1.6rem;
+      transition: all 0.25s;
+      border: 1px solid rgba(139, 92, 246, 0.35);
+    }
+    .showcase-item:hover {
+      border-color: #8b5cf6;
+      transform: scale(1.02);
+    }
+    .showcase-icon {
+      font-size: 2.3rem;
+      margin-bottom: 1rem;
+    }
+    /* dashboard ui canvas container */
+    .chart-container {
+      margin-top: 15px;
+      height: 160px;
+      width: 100%;
+    }
+    canvas#dashboardChart {
+      max-height: 140px;
+      width: 100%;
+    }
+    .motion-demo {
+      display: flex;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+    .animated-shape {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(145deg, #3b82f6, #c084fc);
+      border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+      animation: morphing 4s infinite ease-in-out;
+      box-shadow: 0 0 12px rgba(96,165,250,0.6);
+    }
+    @keyframes morphing {
+      0% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(0deg);}
+      50% { border-radius: 58% 42% 41% 59% / 45% 34% 66% 55%; transform: rotate(5deg);}
+      100% { border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%; transform: rotate(0deg);}
+    }
+    .story-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .story-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.9rem;
+    }
+    .story-step i {
+      width: 28px;
+      color: #f97316;
+    }
+    .ux-highlight {
+      background: rgba(59,130,246,0.2);
+      padding: 10px;
+      border-radius: 1rem;
+      margin-top: 10px;
+    }
+
+    footer {
+      margin-top: 5rem;
+      padding: 2rem 0;
+      border-top: 1px solid rgba(59,130,246,0.2);
+      text-align: center;
+      font-size: 0.85rem;
+      color: #8a9bc5;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 1.2rem;
+      }
+      .hero h1 {
+        font-size: 2.3rem;
+      }
+      .navbar {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .nav-links {
+        gap: 1.2rem;
+      }
+      .section-title {
+        font-size: 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="logo">
+      <i class="fas fa-brain"></i> NeoLearn
+    </div>
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#features">Features</a>
+      <a href="#videos">Video Hub</a>
+      <a href="#showcase">Showcase</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>AI Learning Platform <br> for Modern Students</h1>
+    <p>Smart, adaptive, and interactive — NeoLearn reshapes education with AI tutors, personalized roadmaps, and real-time analytics.</p>
+    <button class="btn-primary" id="heroCtaBtn"><i class="fas fa-rocket"></i> Start free trial</button>
+  </section>
+
+  <!-- Features Section (6 core features) -->
+  <section id="features">
+    <h2 class="section-title"><i class="fas fa-microchip"></i> Core Features</h2>
+    <div class="features-grid" id="featuresGrid">
+      <!-- AI tutor -->
+      <div class="feature-card" data-feature="ai-tutor">
+        <div class="feature-icon"><i class="fas fa-robot"></i></div>
+        <h3>AI Tutor</h3>
+        <p>24/7 intelligent assistant, answers doubts, explains complex topics with conversational AI.</p>
+      </div>
+      <!-- Personalized roadmap -->
+      <div class="feature-card" data-feature="roadmap">
+        <div class="feature-icon"><i class="fas fa-map-marked-alt"></i></div>
+        <h3>Personalized roadmap</h3>
+        <p>Adaptive learning path tailored to your strengths, goals & pace.</p>
+      </div>
+      <!-- Smart quizzes -->
+      <div class="feature-card" data-feature="quizzes">
+        <div class="feature-icon"><i class="fas fa-question-circle"></i></div>
+        <h3>Smart quizzes</h3>
+        <p>AI-generated quizzes with spaced repetition to reinforce knowledge.</p>
+      </div>
+      <!-- Interactive lessons -->
+      <div class="feature-card" data-feature="lessons">
+        <div class="feature-icon"><i class="fas fa-chalkboard-user"></i></div>
+        <h3>Interactive lessons</h3>
+        <p>Engaging visuals, coding sandbox, and real-time exercises.</p>
+      </div>
+      <!-- Student analytics -->
+      <div class="feature-card" data-feature="analytics">
+        <div class="feature-icon"><i class="fas fa-chart-line"></i></div>
+        <h3>Student analytics</h3>
+        <p>Track progress, predict performance, and get actionable insights.</p>
+      </div>
+      <!-- Video Content -->
+      <div class="feature-card" data-feature="video">
+        <div class="feature-icon"><i class="fas fa-video"></i></div>
+        <h3>Video Content</h3>
+        <p>Curated video lectures, micro-lessons, and interactive transcripts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video Showcase: Product Explainer, Animated Onboarding, Educational Promo Reel -->
+  <section id="videos">
+    <h2 class="section-title"><i class="fas fa-play-circle"></i> Video Showcase</h2>
+    <div class="video-showcase">
+      <div class="video-card" data-video="explainer">
+        <i class="fas fa-video"></i>
+        <h4>📘 Product Explainer</h4>
+        <p>Discover NeoLearn's AI engine in 2 minutes.</p>
+        <div class="play-badge"><i class="fas fa-play"></i></div>
+      </div>
+      <div class="video-card" data-video="onboarding">
+        <i class="fas fa-user-astronaut"></i>
+        <h4>✨ Animated Onboarding</h4>
+        <p>First steps & smart guidance for new learners.</p>
+        <div class="play-badge"><i class="fas fa-play"></i></div>
+      </div>
+      <div class="video-card" data-video="promo">
+        <i class="fas fa-graduation-cap"></i>
+        <h4>🎓 Educational Promo Reel</h4>
+        <p>Success stories & AI-powered transformation.</p>
+        <div class="play-badge"><i class="fas fa-play"></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Showcase: UX research, Dashboard UI, Motion editing, Product storytelling -->
+  <section id="showcase">
+    <h2 class="section-title"><i class="fas fa-award"></i> Showcase</h2>
+    <div class="showcase-grid">
+      
+      <!-- UX research card -->
+      <div class="showcase-item">
+        <div class="showcase-icon"><i class="fas fa-users-viewfinder"></i></div>
+        <h3>UX Research</h3>
+        <p>Human-centered design insights, student interviews, and usability tests to perfect the learning flow.</p>
+        <div class="ux-highlight"><i class="fas fa-chart-simple"></i> 93% student satisfaction (beta)</div>
+      </div>
+      
+      <!-- Dashboard UI card with real chart.js integration -->
+      <div class="showcase-item">
+        <div class="showcase-icon"><i class="fas fa-tachometer-alt"></i></div>
+        <h3>Dashboard UI</h3>
+        <p>Live analytics: engagement, module completion, study streaks.</p>
+        <div class="chart-container">
+          <canvas id="dashboardChart" width="300" height="140" style="width:100%; height:140px;"></canvas>
+        </div>
+        <p style="font-size: 0.75rem; margin-top: 10px;">📊 Weekly activity (AI generated sample)</p>
+      </div>
+      
+      <!-- Motion editing card with animated shape -->
+      <div class="showcase-item">
+        <div class="showcase-icon"><i class="fas fa-icons"></i></div>
+        <h3>Motion Editing</h3>
+        <p>Dynamic visual language & micro-interactions that boost engagement.</p>
+        <div class="motion-demo">
+          <div class="animated-shape"></div>
+        </div>
+        <p style="margin-top: 8px;">Fluid transitions + realtime animations</p>
+      </div>
+      
+      <!-- Product storytelling card -->
+      <div class="showcase-item">
+        <div class="showcase-icon"><i class="fas fa-book-open"></i></div>
+        <h3>Product Storytelling</h3>
+        <p>From idea to impact: narrative-driven learning journeys.</p>
+        <div class="story-steps">
+          <div class="story-step"><i class="fas fa-lightbulb"></i> 1. Empathy & insight</div>
+          <div class="story-step"><i class="fas fa-drafting-compass"></i> 2. AI prototyping</div>
+          <div class="story-step"><i class="fas fa-chalkboard"></i> 3. Learner-driven evolution</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Extra micro-interaction footer-->
+  <footer>
+    <p><i class="fas fa-robot"></i> NeoLearn · AI for every student · &copy; 2025 immersive learning</p>
+  </footer>
+</div>
+
+<!-- Separate JavaScript logic -->
+<script>
+  (function() {
+    // ----- Helper function to show interactive alerts for feature cards & video cards -----
+    
+    // 1. Feature card click interactions: each gives a demo alert explaining the feature action
+    const featureCards = document.querySelectorAll('.feature-card');
+    const featureMessages = {
+      'ai-tutor': '🤖 AI Tutor: "Hi! I can explain any concept, solve doubts, and give personalized feedback. Ask me anything!"',
+      'roadmap': '🗺️ Personalized roadmap: Generating your custom AI-driven learning path based on your performance and goals.',
+      'quizzes': '📝 Smart quizzes: Adaptive quiz engine started! Test your knowledge with AI-powered challenges.',
+      'lessons': '📖 Interactive lessons: Launching interactive IDE & simulations. Try a live coding exercise.',
+      'analytics': '📊 Student analytics: Visualizing your learning patterns — see progress predictions and weak spots.',
+      'video': '🎬 Video Content: Access AI-synced video library with smart captions and note-taking tools.'
+    };
+    
+    featureCards.forEach(card => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const feature = card.getAttribute('data-feature');
+        if (feature && featureMessages[feature]) {
+          alert(`✨ NeoLearn Demo ✨\n${featureMessages[feature]}`);
+        } else {
+          alert("Explore NeoLearn's intelligent features!");
+        }
+      });
+    });
+    
+    // 2. Video card interactions (explainer, animated onboarding, promo reel)
+    const videoCards = document.querySelectorAll('.video-card');
+    const videoAlerts = {
+      'explainer': '🎥 Product Explainer: Discover how NeoLearn uses AI to tailor every lesson to you. (full demo available soon)',
+      'onboarding': '🌟 Animated Onboarding: Welcome to NeoLearn! Platform tour + AI matching wizard will show up in the full version.',
+      'promo': '🎬 Educational Promo Reel: See real results — 86% faster concept mastery with NeoLearn AI.'
+    };
+    
+    videoCards.forEach(video => {
+      video.addEventListener('click', (e) => {
+        const videoType = video.getAttribute('data-video');
+        if (videoType && videoAlerts[videoType]) {
+          alert(videoAlerts[videoType]);
+        } else {
+          alert("🎬 Video preview will be available soon! Stay tuned for immersive content.");
+        }
+      });
+    });
+    
+    // 3. Dashboard UI chart initialization (Chart.js) motion showcase 
+    // Wait for canvas element to exist and Chart.js loaded
+    const canvasEl = document.getElementById('dashboardChart');
+    if (canvasEl && typeof Chart !== 'undefined') {
+      const ctx = canvasEl.getContext('2d');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+          datasets: [{
+            label: 'Study minutes (AI avg)',
+            data: [45, 72, 58, 90, 68, 112],
+            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+            borderRadius: 8,
+            borderSkipped: false,
+            barPercentage: 0.6,
+            categoryPercentage: 0.8
+          }, {
+            label: 'Quiz score %',
+            data: [68, 74, 82, 78, 85, 91],
+            backgroundColor: 'rgba(139, 92, 246, 0.7)',
+            borderRadius: 8,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: { labels: { color: '#e2e8f0', font: { size: 10 } }, position: 'top' },
+            tooltip: { mode: 'index', intersect: false }
+          },
+          scales: {
+            y: { grid: { color: 'rgba(255,255,255,0.08)' }, ticks: { color: '#cbd5e1' } },
+            x: { ticks: { color: '#cbd5e1' } }
+          }
+        }
+      });
+    } else {
+      // fallback: if chart not ready, show a placeholder (but it's fine, Chart loaded)
+      console.log("Chart canvas ready or Chart js loaded");
+    }
+    
+    // 4. Hero button CTA interaction (also showcasing AI platform demo)
+    const heroBtn = document.getElementById('heroCtaBtn');
+    if (heroBtn) {
+      heroBtn.addEventListener('click', () => {
+        alert("🚀 Welcome to NeoLearn! Start your AI-powered journey — signup beta opens soon. Stay tuned!");
+      });
+    }
+    
+    // 5. Additional micro-interaction: showcase items provide product storytelling insight + motion editing demo (already visual)
+    // Also we can add small info when clicking on dashboard UI, motion editing, etc (optional playful)
+    const showcaseCards = document.querySelectorAll('.showcase-item');
+    showcaseCards.forEach((item, idx) => {
+      item.addEventListener('click', (e) => {
+        // avoid interfering with canvas clicks (let canvas events not double trigger)
+        if (e.target.closest('canvas')) return;
+        const titleElem = item.querySelector('h3')?.innerText || 'Showcase element';
+        if (titleElem.includes('Dashboard UI')) {
+          alert("📊 Dashboard UI: Real-time analytics, study streaks, and predictive insights for students and educators.");
+        } else if (titleElem.includes('UX Research')) {
+          alert("🔍 UX Research: Continuous discovery with student co-design sessions & A/B tested learning flows.");
+        } else if (titleElem.includes('Motion Editing')) {
+          alert("🎞️ Motion Editing: High-impact micro-interactions & transitions that boost retention by 32%.");
+        } else if (titleElem.includes('Product Storytelling')) {
+          alert("📖 Product Storytelling: From learner pain points to delightful solutions — narrative-driven product evolution.");
+        } else {
+          alert("Explore NeoLearn's showcase: blending AI with design excellence.");
+        }
+      });
+    });
+    
+    // Additional hover & smooth behaviors (optional but adds to experience)
+    // Style console greeting
+    console.log("NeoLearn platform ready — AI tutor, roadmap, smart analytics active (demo mode)");
+    
+    // Scroll animation: simple highlight for current section (optional but friendly)
+    const sections = document.querySelectorAll('section');
+    const navLinks = document.querySelectorAll('.nav-links a');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop - 100;
+        const sectionHeight = section.clientHeight;
+        if (pageYOffset >= sectionTop && pageYOffset < sectionTop + sectionHeight) {
+          current = section.getAttribute('id');
+        }
+      });
+      navLinks.forEach(link => {
+        link.style.opacity = '0.7';
+        if (link.getAttribute('href') === `#${current}`) {
+          link.style.opacity = '1';
+          link.style.color = '#60a5fa';
+        } else if (link.getAttribute('href') !== '#') {
+          link.style.color = '#ccd6f6';
+        }
+      });
+    });
+    
+    // Ensure video section responsive hover + also handle any additional edge
+  })();
+</script>
+</body>
+</html>
